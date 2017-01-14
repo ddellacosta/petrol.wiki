@@ -8,13 +8,14 @@ Petrol assumes a structure using components following a consistent pattern:
 
 ```clojure
 (defn user
-  [ui-chan {:keys [first-name last-name]}]
+  [ui-channel {:keys [first-name last-name click-count]}]
   [:div.user
     [:span.first-name (str "First name: " first-name)]
-    [:span.last-name (str "First name: " first-name)]])
+    [:span.last-name (str "Last name: " last-name)]
+    [:span.click-count click-count])
 
 (defn users
-  [ui-chan {:keys [users] :as app}]
+  [ui-channel {:keys [users] :as app}]
   [:div.users
   (map (partial user ui-chan) users)]
 ```
@@ -42,8 +43,8 @@ To initialize and load app state into the render tree, you set an app state atom
 
 ```clojure
 (def initial-state
-  {:users [{:first-name "George" :last-name "Milton"}
-           {:first-name "Lennie" :last-name "Small"}]})
+  {:users [{:first-name "George" :last-name "Milton" :click-count 0}
+           {:first-name "Lennie" :last-name "Small" :click-count 0}]})
 
 (defonce !app
   (reagent/atom initial-state))
@@ -54,6 +55,27 @@ To initialize and load app state into the render tree, you set an app state atom
   (petrol/start-message-loop! !app render-fn))
 ```
 
-While in this case we are using Reagent to render, and thus pass in a Reagent `ratom`, a standard ClojureScript atom will suffice.
+While in this case we are using Reagent to render, and thus pass in a Reagent `ratom`, a standard ClojureScript atom will suffice. The `!app` naming syntax is a convention, and does not imply any extra functionality beyond what is already expected from atoms and React app state.
 
 ### Event Handling
+
+In response to events, Petrol sends typed messages, which are dispatched to pure functions via dynamic dispatch.  This is realized via core.async and Clojure's Protocols and types.
+
+For example, to update a user's click count when a button is clicked, we would send a message. This updates the user component first defined above:
+
+```clojure
+...
+  (:require [petrol.core :as petrol]
+            [users.messages :as m]
+             ...
+             ))
+
+(defn user
+  [ui-channel {:keys [first-name last-name click-count]}]
+  [:div.user
+    [:span.first-name (str "First name: " first-name)]
+    [:span.last-name (str "Last name: " last-name)]
+    [:span.click-count click-count]
+    [:button.increment {:on-click (petrol/send! ui-channel (m/->Increment))}]])
+```
+
