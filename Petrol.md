@@ -37,7 +37,8 @@ At the root these are connected to the React lifecycle via the render function:
 (defn render-fn
   [ui-channel app]
   (reagent/render-component [root ui-channel app]
-                            js/document.body))```
+                            js/document.body))
+```
 
 To initialize and load app state into the render tree, you set an app state atom with inital state, and pass in the app state atom and your render function.
 
